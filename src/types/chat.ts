@@ -50,6 +50,7 @@ export function makeRequest(text: string): ChatRequest {
   }
 }
 
+
 export async function mockChat(req: ChatRequest): Promise<ChatResponse> {
   await new Promise((resolve) => {
     setTimeout(() => {
