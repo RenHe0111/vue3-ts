@@ -1,12 +1,15 @@
-import { computed, ref } from 'vue'
+// ========== 第一组：页面用的（练习页显示的消息） ==========
 
-export type MessageRole = 'user' | 'assistant'
+export type MessageRole = 'system' | 'user' | 'assistant'
+export type MessageStatus = 'sending' | 'sent' | 'error'
+export type LoadingStatus = 'idle' | 'loading' | 'success' | 'error'
 
 export interface Message {
   id: number
   role: MessageRole
   content: string
   createdAt?: Date
+  status?: MessageStatus
 }
 
 export interface Conversation {
@@ -14,7 +17,29 @@ export interface Conversation {
   title: string
   messages: Message[]
 }
-export type LoadingStatus = 'idle' | 'loading' | 'success' | 'error'
+
+// ========== 第二组：跟后端/模型打交道用的（只在 send() 里出现） ==========
+
+export type ChatRole = 'system' | 'user' | 'assistant'
+
+export interface ChatMessage {
+  role: ChatRole
+  content: string
+}
+
+export interface ChatRequest {
+  messages: ChatMessage[]
+  conversationId?: number
+  stream?: boolean
+}
+
+export interface ChatResponse {
+  id: string
+  message: ChatMessage
+  usage?: { promptTokens: number; completionTokens: number }
+}
+
+// ========== 假数据函数（第 4 周换成真接口） ==========
 
 export async function fetchMessages(fail = false): Promise<Message[]> {
   await new Promise((resolve) => setTimeout(resolve, 500))
@@ -25,44 +50,19 @@ export async function fetchMessages(fail = false): Promise<Message[]> {
   ]
 }
 
-export type ChatRole = 'system' | 'user' | 'assistant'
-
-export interface ChatMessage {        // 发给模型的一条消息
-  role: ChatRole
-  content: string
-}
-
-export interface ChatRequest {        // 前端发给后端的
-  messages: ChatMessage[]      // 用小类型拼进来
-  conversationId?: number      // 可选：新对话时没有
-  stream?: boolean             // 可选：要不要逐字返回
-}
-
-export interface ChatResponse {       // 后端返回的
-  id: string
-  message: ChatMessage
-  usage?: { promptTokens: number; completionTokens: number }
-}
-
 export function makeRequest(text: string): ChatRequest {
   return {
-    messages: [{ role: 'user', content: text }]
+    messages: [{ role: 'user', content: text }],
   }
 }
 
-
 export async function mockChat(req: ChatRequest): Promise<ChatResponse> {
-  await new Promise((resolve) => {
-    setTimeout(() => {
-      resolve('success')
-    }, 500);
-  })
+  await new Promise((resolve) => setTimeout(resolve, 500))
   return {
     id: '123',
     message: {
       role: 'assistant',
-      content: '你说的是：' + (req.messages[req.messages.length - 1]?.content ?? '')
-    }
+      content: '你说的是：' + (req.messages[req.messages.length - 1]?.content ?? ''),
+    },
   }
 }
-
