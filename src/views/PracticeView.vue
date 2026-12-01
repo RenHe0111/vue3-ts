@@ -55,6 +55,7 @@ async function send() {
   updateMessageStatus(userMsg.id, 'sending') // 用户消息先标成发送中
 
   try {
+    if (text === '失败') throw new Error('测试失败')
     const res = await mockChat(makeRequest(text))
     updateMessageStatus(userMsg.id, 'sent')
     addMessage(res.message.content, res.message.role) // AI 回复，默认 sent
@@ -64,6 +65,22 @@ async function send() {
     updateMessageStatus(userMsg.id, 'error')
     status.value = 'error'
   }
+}
+
+async function retryMessage(msg: Message) {
+  // 在这里填
+  updateMessageStatus(msg.id, 'sending')
+  try {
+    const res = await mockChat(makeRequest(msg.content))
+    updateMessageStatus(msg.id, 'sent')   // 补这一行
+    addMessage(res.message.content, res.message.role)
+  } catch (e) {
+    console.log(e)
+    updateMessageStatus(msg.id, 'error')
+  }
+}
+function clearMessages() {
+  messages.value = []
 }
 
 function showId(id: number | string) {
@@ -115,11 +132,13 @@ load()
         {{ showId(m.id) }} {{ m.role }}：{{ m.content }}
         <span v-if="m.status">（{{ m.status }}）</span>
         <button @click="deleteMessage(m.id)">删除</button>
+        <button v-if="m.status === 'error'" @click="retryMessage(m)">重新发送</button>
       </li>
     </ul>
     <p v-if="firstMessage">第一条消息：{{ firstMessage.content }}</p>
     <input v-model="input" placeholder="输入一句话" @keyup.enter="send" />
     <button @click="send">发送</button>
+    <button @click="clearMessages">清空对话</button>
     <button @click="pickFirst">获取第一条消息</button>
   </div>
 </template>
