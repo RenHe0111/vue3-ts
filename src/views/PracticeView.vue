@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, reactive, watch, onMounted } from 'vue'
 import {
   type Message,
   type MessageRole,
@@ -35,11 +35,12 @@ function updateMessageStatus(id: number, next: MessageStatus) {
   if (target) target.status = next
 }
 
-const conversations = ref<Conversation[]>([])
-const currentId = ref<number | null>(null)
-
+const chat = reactive<{ conversations: Conversation[]; currentId: number | null }>({
+  conversations: [],
+  currentId: null,
+})
 const currentConversation = computed<Conversation | null>(() => {
-  return conversations.value.find((item) => item.id === currentId.value) ?? null
+  return chat.conversations.find((item) => item.id === chat.currentId) ?? null
 })
 
 const currentTitle = computed<string>(() => currentConversation.value?.title ?? '新对话')
@@ -118,7 +119,18 @@ async function pickFirst() {
   firstMessage.value = (await getFirstMessage()) ?? null
 }
 
-load()
+
+watch(() => chat.currentId, (newId, oldId) => {
+  console.log('换会话了', oldId, '→', newId)
+  if(newId === null) return
+  messages.value = []
+  load()
+})
+
+
+onMounted(() => {
+  load()
+})
 </script>
 
 <template>
@@ -136,6 +148,8 @@ load()
       </li>
     </ul>
     <p v-if="firstMessage">第一条消息：{{ firstMessage.content }}</p>
+    <button @click="chat.currentId = 1">会话 1</button>
+    <button @click="chat.currentId = 2">会话 2</button>
     <input v-model="input" placeholder="输入一句话" @keyup.enter="send" />
     <button @click="send">发送</button>
     <button @click="clearMessages">清空对话</button>
