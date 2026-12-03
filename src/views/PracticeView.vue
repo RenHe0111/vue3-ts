@@ -10,6 +10,7 @@ import {
   mockChat,
   makeRequest,
 } from '@/types/chat'
+import MessageItem from '@/components/MessageItem.vue'
 
 // 消息列表：一开始是空数组，所以要写清楚里面装 Message
 const messages = ref<Message[]>([])
@@ -84,13 +85,6 @@ function clearMessages() {
   messages.value = []
 }
 
-function showId(id: number | string) {
-  if (typeof id === 'string') {
-    return id.toUpperCase()
-  }
-  return String(id)
-}
-
 async function load() {
   status.value = 'loading'
   try {
@@ -140,12 +134,7 @@ onMounted(() => {
     <p v-if="status === 'error'">加载失败</p>
     <p>{{ status }}</p>
     <ul>
-      <li v-for="m in messages" :key="m.id">
-        {{ showId(m.id) }} {{ m.role }}：{{ m.content }}
-        <span v-if="m.status">（{{ m.status }}）</span>
-        <button @click="deleteMessage(m.id)">删除</button>
-        <button v-if="m.status === 'error'" @click="retryMessage(m)">重新发送</button>
-      </li>
+      <MessageItem v-for="m in messages" :key="m.id" :message="m" @delete="deleteMessage" @retry="retryMessage" />
     </ul>
     <p v-if="firstMessage">第一条消息：{{ firstMessage.content }}</p>
     <button @click="chat.currentId = 1">会话 1</button>
