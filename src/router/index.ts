@@ -19,6 +19,10 @@ const router = createRouter({
     },
     {
       path: '/practice',
+      redirect: '/practice/1',
+    },
+    {
+      path: '/practice/:id',
       name: 'practice',
       component: () => import('../views/PracticeView.vue'),
     },

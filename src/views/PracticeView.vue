@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, reactive, watch, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import {
   type Message,
   type MessageRole,
@@ -121,9 +122,29 @@ watch(() => chat.currentId, (newId, oldId) => {
   load()
 })
 
+const route = useRoute()
+const router = useRouter()  
 
+
+function idFromRoute(): number | null {
+const raw = route.params.id
+  if (typeof raw === 'string') {
+    const id = Number(raw)
+    if (isNaN(id)) return null
+    return id
+  } else {
+    return null
+  }
+}
+function goTo(id: number) {
+  router.push({ name: 'practice', params: { id } })
+}
+watch(() => route.params.id, (newId, oldId) => {
+  if (newId === oldId) return
+  chat.currentId = idFromRoute()
+})
 onMounted(() => {
-  load()
+  chat.currentId = idFromRoute()
 })
 </script>
 
@@ -137,8 +158,8 @@ onMounted(() => {
       <MessageItem v-for="m in messages" :key="m.id" :message="m" @delete="deleteMessage" @retry="retryMessage" />
     </ul>
     <p v-if="firstMessage">第一条消息：{{ firstMessage.content }}</p>
-    <button @click="chat.currentId = 1">会话 1</button>
-    <button @click="chat.currentId = 2">会话 2</button>
+    <button @click="goTo(1)">会话 1</button>
+    <button @click="goTo(2)">会话 2</button>
     <input v-model="input" placeholder="输入一句话" @keyup.enter="send" />
     <button @click="send">发送</button>
     <button @click="clearMessages">清空对话</button>
